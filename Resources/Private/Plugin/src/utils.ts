@@ -49,12 +49,9 @@ export interface IconOrPreviewConfig {
   rotate: ItemVariants<string | undefined> | null
 }
 
-/**
- * A config value that hides/disables something. The shell does not (yet)
- * resolve ClientEval expressions inside editorOptions, so an unresolved
- * "ClientEval:" string must not count as true - it would hide items the
- * classic UI shows.
- */
+// Studio evaluates ClientEval inside editorOptions in the inspector, but not in
+// the node creation dialog (or data source payloads) — treat unresolved strings
+// as false instead of truthy.
 export function truthyOption(value: unknown): boolean {
   if (typeof value === 'string' && value.startsWith('ClientEval:')) return false
   return Boolean(value)
@@ -88,8 +85,8 @@ export function getItemVariants<T = unknown>(
   }
 }
 
-/** editorOptions.values (a map keyed by stored value) as a filtered array. */
-export function flattenValues(values: unknown, layout: string): ToggleItem[] {
+/** editorOptions.values (a map keyed by stored value) as a flat array. */
+export function flattenValues(values: unknown): ToggleItem[] {
   if (!values || typeof values !== 'object') {
     return []
   }
@@ -100,18 +97,13 @@ export function flattenValues(values: unknown, layout: string): ToggleItem[] {
     values as Record<string, unknown>,
   )) {
     if (config === null || typeof config !== 'object') continue
-    const item = config as Record<string, unknown>
-    if (truthyOption(item.hidden)) continue
     array.push({
-      ...item,
+      ...(config as Record<string, unknown>),
       value,
       key: value === '' ? '__empty__' : value,
     } as ToggleItem)
   }
 
-  if (layout === 'color') {
-    return processColorValues(array)
-  }
   return array
 }
 

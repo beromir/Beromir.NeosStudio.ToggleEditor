@@ -134,7 +134,7 @@ properties:
               # 'transparent' renders a visible checkerboard.
               color: ['#ffffff', '#000000']
 
-              # Hide or disable this single value
+              # Hide or disable this single value (supports ClientEval in the inspector)
               hidden: false
               disabled: false
 
@@ -159,9 +159,11 @@ properties:
 - **`dataSourceUri` is not supported** - a free-form URL bypassing the data
   source registry, same as Studio's own `DataSourceWidget`. Register a data
   source and reference it via `dataSourceIdentifier` instead, which works.
-- **ClientEval expressions** in editor options are not evaluated; a
-  `ClientEval:` string in `hidden` / `disabled` is treated as false instead of
-  misinterpreted as true.
+- **`ClientEval:` in the node creation dialog** is not evaluated by Studio's
+  creation dialog (in the inspector, Studio evaluates `ClientEval:` expressions
+  recursively across `editorOptions`, including `values.<key>.hidden` and
+  `disabled`). Any unresolved `ClientEval:` string in `hidden` / `disabled`
+  is treated as `false` instead of misinterpreted as `true`.
 
 `dataSourceIdentifier` and i18n (`label: i18n` / `description: i18n`) are
 supported:

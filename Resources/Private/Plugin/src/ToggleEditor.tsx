@@ -8,6 +8,7 @@ import {
   computeColumns,
   cx,
   flattenValues,
+  processColorValues,
   sortByPosition,
   styleOption,
   truthyOption,
@@ -84,11 +85,20 @@ export function ToggleEditor({
     truthyOption(rawOptions.dataSourceDisableCaching),
   )
 
-  const staticItems = useMemo(
-    () => flattenValues(rawOptions.values, layout),
-    [rawOptions.values, layout],
+  const configuredItems = useMemo(() => {
+    const raw = dataSourceIdentifier
+      ? (dataSource.items ?? [])
+      : flattenValues(rawOptions.values)
+    return layout === 'color' ? processColorValues(raw) : raw
+  }, [dataSourceIdentifier, dataSource.items, rawOptions.values, layout])
+
+  const items = useMemo(
+    () =>
+      sortByPosition(
+        configuredItems.filter((item) => !truthyOption(item.hidden)),
+      ),
+    [configuredItems],
   )
-  const items = sortByPosition(dataSourceIdentifier ? (dataSource.items ?? []) : staticItems)
   // Reuses beromir/neos-toggle-editor's own translations when installed.
   const resetLabel = translate('Beromir.ToggleEditor:Main:reset') ?? 'Reset'
 
@@ -132,7 +142,7 @@ export function ToggleEditor({
     return <div className="btse-notice btse-notice--error">{dataSource.error}</div>
   }
 
-  if (!items.length) {
+  if (!configuredItems.length) {
     return (
       <div className="btse-notice btse-notice--error">
         {dataSourceIdentifier
@@ -142,6 +152,10 @@ export function ToggleEditor({
             'No values defined for the toggle editor. Configure editorOptions.values in the node type definition.')}
       </div>
     )
+  }
+
+  if (!items.length) {
+    return null
   }
 
   const itemIsActive = (item: ToggleItem) => active.includes(item.value)
